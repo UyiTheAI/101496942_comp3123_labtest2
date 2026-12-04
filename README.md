@@ -10,7 +10,7 @@ The app displays the temperature, weather condition, local time, and other weath
 
 ### Main Weather Screen
 
-![Weather app showing the current weather in Toronto](screenshots/Screenshot 2026-12-03 191026.png)
+![Weather app showing the current weather in Toronto](screenshots/Screenshot_2026-12-03_191026.png)
 
 This is the main screen of the app. Users can enter a city name and click **Search** to see its weather. The screen shows the current temperature and weather condition, along with other details such as feels-like temperature, humidity, wind, pressure, cloud cover, precipitation, sunrise, and sunset.
 
