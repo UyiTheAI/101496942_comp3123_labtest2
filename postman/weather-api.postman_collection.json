@@ -1,0 +1,148 @@
+{
+  "info": {
+    "_postman_id": "f0d2edbb-df3d-4a92-a65d-101496942312",
+    "name": "101496942_comp3123_labtest2 Weather API",
+    "description": "Requests for the free Open-Meteo Geocoding and Forecast APIs used by the weather app. Run City geocoding first; its test script stores latitude and longitude for the current-weather request.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "city",
+      "value": "Toronto"
+    },
+    {
+      "key": "latitude",
+      "value": "43.70643"
+    },
+    {
+      "key": "longitude",
+      "value": "-79.39864"
+    }
+  ],
+  "item": [
+    {
+      "name": "City geocoding",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://geocoding-api.open-meteo.com/v1/search?name={{city}}&count=1&language=en&format=json",
+          "protocol": "https",
+          "host": [
+            "geocoding-api",
+            "open-meteo",
+            "com"
+          ],
+          "path": [
+            "v1",
+            "search"
+          ],
+          "query": [
+            {
+              "key": "name",
+              "value": "{{city}}"
+            },
+            {
+              "key": "count",
+              "value": "1"
+            },
+            {
+              "key": "language",
+              "value": "en"
+            },
+            {
+              "key": "format",
+              "value": "json"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Geocoding returned HTTP 200', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "const body = pm.response.json();",
+              "pm.test('At least one matching city was found', function () {",
+              "  pm.expect(body.results).to.be.an('array').that.is.not.empty;",
+              "});",
+              "if (body.results && body.results[0]) {",
+              "  pm.collectionVariables.set('latitude', String(body.results[0].latitude));",
+              "  pm.collectionVariables.set('longitude', String(body.results[0].longitude));",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Current weather and sunrise/sunset",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "https://api.open-meteo.com/v1/forecast?latitude={{latitude}}&longitude={{longitude}}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m&daily=sunrise,sunset&timezone=auto",
+          "protocol": "https",
+          "host": [
+            "api",
+            "open-meteo",
+            "com"
+          ],
+          "path": [
+            "v1",
+            "forecast"
+          ],
+          "query": [
+            {
+              "key": "latitude",
+              "value": "{{latitude}}"
+            },
+            {
+              "key": "longitude",
+              "value": "{{longitude}}"
+            },
+            {
+              "key": "current",
+              "value": "temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,cloud_cover,pressure_msl,wind_speed_10m,wind_direction_10m"
+            },
+            {
+              "key": "daily",
+              "value": "sunrise,sunset"
+            },
+            {
+              "key": "timezone",
+              "value": "auto"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Forecast returned HTTP 200', function () {",
+              "  pm.response.to.have.status(200);",
+              "});",
+              "const body = pm.response.json();",
+              "pm.test('Current weather measurements are present', function () {",
+              "  pm.expect(body.current).to.be.an('object');",
+              "  pm.expect(body.current).to.have.property('temperature_2m');",
+              "  pm.expect(body.current).to.have.property('weather_code');",
+              "});",
+              "pm.test('Sunrise and sunset are present', function () {",
+              "  pm.expect(body.daily.sunrise[0]).to.be.a('string');",
+              "  pm.expect(body.daily.sunset[0]).to.be.a('string');",
+              "});"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
